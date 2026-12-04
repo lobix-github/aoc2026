@@ -23,7 +23,38 @@ class d02 : baseD
 
         Console.WriteLine(len);
 
-		//long part2 = lines.OrderBy          (x => x.Count()).Distinct().Take(3).Aggregate(1, (res, x) => res *= x.Key);
-  //      Console.WriteLine(part2);
-    }
+        var rearrange = "";
+        idx = 0;
+		len = 0;
+        var lastChar = 'r';
+		while (input.Any())
+        {
+			var from = path.IndexOf(lastChar);
+			(var dist, var lastIdx) = takeFurthest(from);
+            len += dist;
+			lastChar = path[lastIdx];
+			rearrange += lastChar;
+            input = input.Remove(input.IndexOf(lastChar), 1);
+		}
+
+        (int, int) takeFurthest(int from)
+        {
+			for (int i = 0; i < path.Length; i++)
+			{
+				var idx = from - i;
+				if (idx < 0)
+				{
+					idx += path.Length;
+				}
+				if (input.Contains(path[idx]))
+				{
+					return (i  == 0 ? 6 : 6 - i, idx);
+				}
+			}
+
+			throw new Exception("Should not happen");
+		}
+
+		Console.WriteLine(len);
+	}
 }
