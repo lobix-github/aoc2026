@@ -2,7 +2,7 @@ class d03 : baseD
 {
     public void Run()
     {
-        var trees = new HashSet<DPoint>();
+        var trees = new HashSet<CPoint>();
         var lines = File.ReadLines(@"..\..\..\inputs\03.txt").ToArray();
 		for (int y = 0; y < lines.Count(); y++)
 		{
@@ -11,7 +11,7 @@ class d03 : baseD
 			{
 				if (line[x] == '#')
 				{
-					trees.Add(new DPoint(x, y));
+					trees.Add(new CPoint(x, y));
 				}
 			}
 		}
@@ -24,9 +24,9 @@ class d03 : baseD
 			foreach (var right in rights)
 			{
 				var dist = right.X - tree.X;
-				if (trees.Contains(new DPoint(tree.X + dist, tree.Y))
-					&& trees.Contains(new DPoint(tree.X + dist, tree.Y + dist))
-					&& trees.Contains(new DPoint(tree.X, tree.Y + dist)))
+				if (trees.Contains(new CPoint(tree.X + dist, tree.Y))
+					&& trees.Contains(new CPoint(tree.X + dist, tree.Y + dist))
+					&& trees.Contains(new CPoint(tree.X, tree.Y + dist)))
 				{
 					count++;
 				}
@@ -34,5 +34,33 @@ class d03 : baseD
 		}
 
 		Console.WriteLine(count);
-    }
+
+		count = 0;
+		var disctinctTrees = new HashedHashSet<HashSet<CPoint>>();
+		for (int i = 0; i < trees.Count - 1; i++)
+		{
+			var tree = trees.ElementAt(i);
+			for (int j = i + 1; j < trees.Count; j++)
+			{
+				var other = trees.ElementAt(j);
+				var distX = other.X - tree.X;
+				var distY = other.Y - tree.Y;
+				var tree3 = new CPoint(tree.X - distY, tree.Y + distX);
+				var tree4 = new CPoint(tree3.X + distX, tree3.Y + distY);
+				if (trees.Contains(tree3)
+					&& trees.Contains(tree4))
+				{
+					var hs = new HashSet<CPoint> { tree, other, tree3, tree4 }.OrderBy(x => x.Y).ThenBy(x => x.X).ToHashSet();
+					if (disctinctTrees.Any(ds => !ds.Except(hs).Any()))
+					{
+						continue;
+					}
+
+					disctinctTrees.Add(hs);
+				}
+			}
+		}
+	
+		Console.WriteLine(disctinctTrees.Count);
+	}
 }
