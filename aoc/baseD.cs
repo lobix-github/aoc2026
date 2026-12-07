@@ -311,6 +311,46 @@ abstract class baseD
 		}
 	}
 
+	// combinations with repetition: [a,b,c], k=2 -> aa ab ac bb bc cc
+	protected static IEnumerable<List<T>> GetCombinationsWithRepetition<T>(IList<T> items, int k, int start = 0)
+	{
+		if (k == 0)
+		{
+			yield return new List<T>();
+			yield break;
+		}
+
+		for (int i = start; i < items.Count; i++)
+		{
+			foreach (var combo in GetCombinationsWithRepetition(items, k - 1, i))
+			{
+				var result = new List<T> { items[i] };
+				result.AddRange(combo);
+				yield return result;
+			}
+		}
+	}
+
+	// variations with repetition (order matters, n^k results): [a,b], k=2 -> aa ab ba bb
+	protected static IEnumerable<List<T>> GetVariationsWithRepetition<T>(IList<T> items, int k)
+	{
+		if (k == 0)
+		{
+			yield return new List<T>();
+			yield break;
+		}
+
+		for (int i = 0; i < items.Count; i++)
+		{
+			foreach (var variation in GetVariationsWithRepetition(items, k - 1))
+			{
+				var result = new List<T> { items[i] };
+				result.AddRange(variation);
+				yield return result;
+			}
+		}
+	}
+
 	protected static void RotateRight(IList sequence, int count)
 	{
 		object tmp = sequence[count - 1];
